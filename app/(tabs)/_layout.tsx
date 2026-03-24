@@ -1,59 +1,89 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import { Tabs } from 'expo-router';
 import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-        }}
-      />
-    </Tabs>
+    <SafeAreaProvider>
+      <View style={{ flex: 1, backgroundColor: '#FAF7F2' }}>
+        <Tabs
+          screenOptions={{
+            tabBarActiveTintColor: '#FF2D78',
+            tabBarInactiveTintColor: '#8B4513',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#FAF7F2',
+              borderBottomColor: '#E6DCCF',
+            },
+            headerTitleStyle: {
+              color: '#2C1810',
+              fontWeight: '900',
+              letterSpacing: 2,
+              fontSize: 18,
+            },
+            tabBarStyle: {
+              position: 'absolute',
+              bottom: 24,
+              left: 20,
+              right: 20,
+              height: 64,
+              borderRadius: 32,
+              backgroundColor: 'rgba(255, 255, 255, 0.9)',
+              borderTopWidth: 0,
+              elevation: 5,
+              paddingBottom: 0,
+              overflow: 'hidden',
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.1,
+              shadowRadius: 12,
+            },
+            tabBarBackground: () => (
+              <BlurView
+                intensity={80}
+                tint="light"
+                style={StyleSheet.absoluteFill}
+              />
+            ),
+            tabBarShowLabel: false,
+          }}>
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: 'SQUAD',
+              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="account-group" size={28} color={color} />,
+            }}
+          />
+          <Tabs.Screen
+            name="calendar"
+            options={{
+              title: 'CALENDAR',
+              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="calendar-month" size={28} color={color} />,
+            }}
+          />
+          <Tabs.Screen
+            name="feed"
+            options={{
+              title: 'FEED',
+              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="view-stream" size={28} color={color} />,
+            }}
+          />
+          <Tabs.Screen
+            name="profile"
+            options={{
+              title: 'PROFILE',
+              tabBarIcon: ({ color }) => <MaterialCommunityIcons name="account-circle" size={28} color={color} />,
+            }}
+          />
+        </Tabs>
+      </View>
+    </SafeAreaProvider>
   );
 }
