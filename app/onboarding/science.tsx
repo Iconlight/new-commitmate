@@ -95,7 +95,7 @@ export default function ScienceScreen() {
 
                 <OnboardingNav
                     currentStep={1}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={() => router.push('/onboarding/isolation')}
                 />

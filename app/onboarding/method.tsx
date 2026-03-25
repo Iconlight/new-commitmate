@@ -63,7 +63,7 @@ export default function MethodScreen() {
 
                 <OnboardingNav
                     currentStep={3}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={() => router.push('/onboarding/procrastination')}
                 />

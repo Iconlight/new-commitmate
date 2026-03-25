@@ -4,9 +4,9 @@ import OnboardingNav from '@/components/OnboardingNav';
 import PrimaryButton from '@/components/PrimaryButton';
 import { supabase } from '@/lib/supabase';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -22,14 +22,28 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 export default function SignupScreen() {
     const router = useRouter();
+    const { username } = useLocalSearchParams<{ username: string }>();
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    const isEmailValid = useMemo(() => email.length > 0 && emailRegex.test(email), [email]);
+    const isNameValid = useMemo(() => {
+        const parts = fullName.trim().split(/\s+/);
+        return parts.length >= 2 && parts.every(p => p.length >= 2);
+    }, [fullName]);
+    const isPasswordValid = useMemo(() => password.length >= 8, [password]);
+
     const handleSignup = async () => {
-        if (!email || !password || !fullName) {
-            Alert.alert('Error', 'Please fill in all fields');
+        if (!isNameValid) {
+            Alert.alert('Invalid Name', 'Please enter at least two names (e.g. Zuriel Smith)');
+            return;
+        }
+        if (!isEmailValid) {
+            Alert.alert('Invalid Email', 'Please enter a valid email address');
             return;
         }
 
@@ -64,7 +78,7 @@ export default function SignupScreen() {
             Alert.alert('Success', 'Welcome to CommitMate! Your commitment is locked in.');
             router.replace('/(tabs)');
         } catch (error: any) {
-            Alert.alert('Error', error.message || 'Signup failed');
+            Alert.alert('Signup Error', error.message || 'Signup failed');
         } finally {
             setLoading(false);
         }
@@ -83,7 +97,7 @@ export default function SignupScreen() {
                         entering={FadeIn.duration(800)}
                         style={styles.header}
                     >
-                        <Text style={styles.stepIndicator}>STEP 04</Text>
+                        <Text style={styles.stepIndicator}>STEP 09</Text>
                         <Text style={styles.title}>LOCK IT IN</Text>
                         <Text style={styles.subtitle}>
                             Create your account to start building your squad and locking in your success.
@@ -96,39 +110,50 @@ export default function SignupScreen() {
                         style={styles.form}
                     >
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>FULL NAME</Text>
+                            <Text style={styles.label}>FULL NAME (MIN 2 NAMES)</Text>
                             <TextInput
-                                style={styles.input}
-                                placeholder="e.g. Zuriel"
+                                style={[styles.input, fullName.length > 0 && !isNameValid && styles.inputError]}
+                                placeholder="e.g. Zuriel Smith"
                                 placeholderTextColor="#A1887F"
                                 value={fullName}
                                 onChangeText={setFullName}
+                                autoCorrect={false}
                             />
+                            {fullName.length > 0 && !isNameValid && (
+                                <Text style={styles.errorText}>Please enter at least two names</Text>
+                            )}
                         </View>
 
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>EMAIL ADDRESS</Text>
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, email.length > 0 && !isEmailValid && styles.inputError]}
                                 placeholder="name@example.com"
                                 placeholderTextColor="#A1887F"
                                 value={email}
                                 onChangeText={setEmail}
                                 autoCapitalize="none"
                                 keyboardType="email-address"
+                                autoCorrect={false}
                             />
+                            {email.length > 0 && !isEmailValid && (
+                                <Text style={styles.errorText}>Please enter a valid email address</Text>
+                            )}
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <Text style={styles.label}>PASSWORD</Text>
+                            <Text style={styles.label}>PASSWORD (MIN 8 CHARS)</Text>
                             <TextInput
-                                style={styles.input}
+                                style={[styles.input, password.length > 0 && !isPasswordValid && styles.inputError]}
                                 placeholder="••••••••"
                                 placeholderTextColor="#A1887F"
                                 value={password}
                                 onChangeText={setPassword}
                                 secureTextEntry
                             />
+                            {password.length > 0 && !isPasswordValid && (
+                                <Text style={styles.errorText}>Password must be at least 8 characters</Text>
+                            )}
                         </View>
 
                         <View style={styles.buttonContainer}>
@@ -137,7 +162,7 @@ export default function SignupScreen() {
                             ) : (
                                 <PrimaryButton 
                                     onPress={handleSignup}
-                                    disabled={!fullName || !email || !password}
+                                    disabled={!isNameValid || !isEmailValid || !isPasswordValid}
                                 >
                                     FINISH ONBOARDING
                                 </PrimaryButton>
@@ -158,11 +183,11 @@ export default function SignupScreen() {
                 </ScrollView>
 
                 <OnboardingNav
-                    currentStep={8}
-                    totalSteps={8}
+                    currentStep={9}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={handleSignup}
-                    nextDisabled={loading || !fullName || !email || !password}
+                    nextDisabled={loading || !isNameValid || !isEmailValid || !isPasswordValid}
                 />
             </KeyboardAvoidingView>
         </GrainBackground>
@@ -227,6 +252,14 @@ const styles = StyleSheet.create({
         color: '#2C1810',
         fontSize: 16,
         fontWeight: '700',
+    },
+    inputError: {
+        borderBottomColor: '#EF4444',
+    },
+    errorText: {
+        fontSize: 12,
+        color: '#EF4444',
+        fontWeight: '500',
     },
     buttonContainer: {
         marginTop: 10,

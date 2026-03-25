@@ -53,7 +53,7 @@ export default function Step1Screen() {
 
                 <OnboardingNav
                     currentStep={5}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={() => router.push('/onboarding/step2')}
                     nextDisabled={goal.trim().length < 5}

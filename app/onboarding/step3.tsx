@@ -55,9 +55,9 @@ export default function Step3Screen() {
 
                 <OnboardingNav
                     currentStep={7}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
-                    onNext={() => router.push('/onboarding/signup')}
+                    onNext={() => router.push('/onboarding/handle')}
                 />
             </View>
         </GrainBackground>

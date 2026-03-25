@@ -44,7 +44,7 @@ export default function IsolationScreen() {
 
                 <OnboardingNav
                     currentStep={2}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={() => router.push('/onboarding/method')}
                 />

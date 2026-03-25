@@ -41,7 +41,7 @@ export default function ProcrastinationScreen() {
 
                 <OnboardingNav
                     currentStep={4}
-                    totalSteps={8}
+                    totalSteps={9}
                     onBack={() => router.back()}
                     onNext={() => router.push('/onboarding/step1')}
                     nextDisabled={task.trim().length < 3}

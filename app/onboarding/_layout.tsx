@@ -16,8 +16,9 @@ export default function OnboardingLayout() {
       <Stack.Screen name="procrastination" />
       <Stack.Screen name="step1" />
       <Stack.Screen name="step2" />
-      <Stack.Screen name="step3" />
-      <Stack.Screen name="signup" />
+      <Stack.Screen name="step3" options={{ headerShown: false }} />
+      <Stack.Screen name="handle" options={{ headerShown: false }} />
+      <Stack.Screen name="signup" options={{ headerShown: false }} />
     </Stack>
   );
 }
